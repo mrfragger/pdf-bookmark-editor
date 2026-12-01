@@ -2301,21 +2301,15 @@ loadExistingBtn.addEventListener('click', async () => {
 
 function cleanBookmarkTitle(title) {
     return title
-        .replace(/➝|→|➔|➞|➟|➠|➡|➢|➣|➤|➥|➦|➧|➨/g, '->')
-        .replace(/š/g, 's')
-        .replace(/ž/g, 'z')
-        .replace(/['']/g, "'")
-        .replace(/[""]/g, '"')
-        .replace(/[—–]/g, '-')
-        .replace(/…/g, '...')
-        .replace(/[\u2000-\u206F]/g, ' ')  // General punctuation spaces
-        .replace(/[\u2190-\u21FF]/g, '->')  // All arrow characters
-        .replace(/[^\x00-\x7F]/g, (char) => {
-            // For any remaining non-ASCII, try to keep if it's common
-            const code = char.charCodeAt(0);
-            if (code < 256) return char;  // Keep Latin-1 supplement
-            return '';
-        })
+        .normalize('NFC')                          // compose u + combining macron -> ū
+        .replace(/[\u2190-\u21FF\u2794-\u27BE]/g, '->')   // arrows (→ ➝ ➔ ➡ ...)
+        .replace(/[\u2018\u2019]/g, "'")           // curly single quotes only (NOT ʾ U+02BE / ʿ U+02BF)
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/\u2026/g, '...')
+        .replace(/[\u2000-\u206F]/g, ' ')          // general punctuation spaces
+        // keep Latin-1, plus any letter / combining mark / number in any script
+        .replace(/[^\x00-\xFF\p{L}\p{M}\p{N}]/gu, '')
         .replace(/\s+/g, ' ')
         .trim();
 }
