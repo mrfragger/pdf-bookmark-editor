@@ -31,13 +31,16 @@ canvas{display:block;max-width:100%;background:#fff}
 <p>Turns each column into its own page. Text stays sharp and selectable. Your file never leaves your device. Once downloaded, input into PDF Bookmark editor to re-order pages if necessary.</p>
 <label id="drop">Choose a PDF, or drop one here<input id="file" type="file" accept="application/pdf,.pdf" hidden></label>
 <div id="tool" hidden>
- <div class="row">
-  <label>Columns<input id="x" type="number" min="1" max="12" value="3"></label>
-  <label>Rows<input id="y" type="number" min="1" max="12" value="1"></label>
-  <label>Overlap (pt)<input id="ov" type="number" min="0" max="72" value="0"></label>
-  <label>Don't split pages<input id="skip" type="text" placeholder="e.g. 1, 8-9"></label>
-  <label><input id="rtl" type="checkbox"> Right to left</label>
- </div>
+    <div class="row">
+        <label>Columns<input id="x" type="number" min="1" max="12" value="3"></label>
+        <label>Rows<input id="y" type="number" min="1" max="12" value="1"></label>
+        <label>Overlap (pt)<input id="ov" type="number" min="0" max="72" value="0"></label>
+        <label>Don't split pages<input id="skip" type="text" placeholder="e.g. 1, 8-9"></label>
+    </div>
+    <div class="row checks">
+        <label><input id="rtl" type="checkbox"> Right to left</label>
+        <label><input id="oddCover" type="checkbox"> Odd pages: last column first</label>
+    </div>
  <p>Drag the red lines to fit the columns. Drag the outer ones inward to trim margins.</p>
  <div class="row"><button id="prev">‹ Previous</button><span id="num"></span><button id="next">Next ›</button><button id="reset">Reset lines</button><button id="go">Split and download</button></div>
  <div id="stage"><canvas id="cv"></canvas></div>
@@ -182,10 +185,19 @@ async function split(){
   node.set(PDFName.of('Parent'),rootRef);
   if(skip.has(n+1)){kids.push(page.ref);return}
   const side=rot%180?[box.height,box.width]:[box.width,box.height];
-  const annots=node.Annots(), tiles=[];
-  for(let j=0;j<cy.length-1;j++)for(let i=0;i<cx.length-1;i++){
-   const c=rtl?cx.length-2-i:i;
-   const u=[Math.max(0,cx[c]-(c?ov/2/side[0]:0)),Math.min(1,cx[c+1]+(c<cx.length-2?ov/2/side[0]:0))];
+  const annots=node.Annots();
+  const nCols=cx.length-1, nRows=cy.length-1;
+  // column visit order for this source page (n is 0-based -> page is n+1)
+  const colOrder=Array.from({length:nCols},(_,i)=>i);
+  if(rtl) colOrder.reverse();
+  if($('oddCover').checked && nCols>1 && (n+1)%2===1){
+   // move the visually-last column (the cover) to the front
+   colOrder.unshift(colOrder.pop());
+  }
+  const tiles=[];
+  for(const c of colOrder)for(let j=0;j<nRows;j++){
+   const i=rtl?nCols-1-c:c;              // restore rtl-mapped index for crop math
+   const u=[Math.max(0,cx[i]-(i?ov/2/side[0]:0)),Math.min(1,cx[i+1]+(i<cx.length-2?ov/2/side[0]:0))];
    const v=[Math.max(0,cy[j]-(j?ov/2/side[1]:0)),Math.min(1,cy[j+1]+(j<cy.length-2?ov/2/side[1]:0))];
    const pt=(a,b)=>{const {x,y,width:w,height:h}=box;
     return rot===90?[x+b*w,y+a*h]:rot===180?[x+(1-a)*w,y+b*h]:rot===270?[x+(1-b)*w,y+(1-a)*h]:[x+a*w,y+(1-b)*h]};
