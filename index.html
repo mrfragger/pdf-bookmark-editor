@@ -30,6 +30,10 @@
                 <button id="openPageEditor" class="btn btn-primary btn-icon-only" disabled title="Edit Pages">
                     ✂️
                 </button>
+                <button id="openColumnSplitter" class="btn btn-primary btn-icon-only" title="Split Columns into One">
+                    ▥➡️▤
+                </button>
+                </button>
                 <div class="pdf-info">
                     <span id="pdfName"></span>
                     <div style="flex: 1;"></div>
@@ -702,6 +706,8 @@ async function loadPdfFile(file) {
         loadExistingBtn.disabled = false;
         document.getElementById('headingsBtn').disabled = false;
         document.getElementById('tocBtn').disabled = false;
+        document.getElementById('openColumnSplitter').disabled = false;
+
 
         await renderAllPages();
 
@@ -2787,6 +2793,10 @@ openPageEditorBtn.addEventListener('click', async () => {
     await renderPageGrid();
     pageEditorModal.classList.remove('hidden');
     updateSelectionInfo();
+});
+
+document.getElementById('openColumnSplitter').addEventListener('click', () => {
+    window.open('pdfcolumnsplitter.html', '_blank');
 });
 
 closePageEditorBtn.addEventListener('click', () => {

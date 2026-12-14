@@ -25,10 +25,12 @@
 - since most PDF viewers only allow searching on one term
 - PWA (progressive web app), installs offline
 - Librewolf/Firefox bookmark and it'll be cached
+- Split a 2 column or 3 column PDF into 1 column for readability rather than printout
 
 ![](pdfbookmarkeditor.jpg)
 ![](pdfbookmarkpages.jpg)
 ![](pdfbookmarksearch.jpg)
+![](pdfcolumnsplitter.jpg)
 
  There should be a free PDF editor for bookmarks without ads, freemium or a subscription.  I looked but never could find one.  Just a few python command line ones that work great for advanced users. This app is all local.  No cdn (content delivery networks) either just 5 files loaded ~4MB total (index.html 120KB, pdf.worker.min.js 1.1MB, pdf-lib.min.js 525KB, pdf.min.js 320KB, index.min.js 19KB)
 
