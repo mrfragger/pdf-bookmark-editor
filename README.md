@@ -26,6 +26,7 @@
 - PWA (progressive web app), installs offline
 - Librewolf/Firefox bookmark and it'll be cached
 - Split a 2 column or 3 column PDF into 1 column for readability rather than printout
+- `mutool poster -x 3 -y 1 input.pdf out.pdf` is same thing with `brew install mupdf` splitting 3 columns into one but doing it with PDFlib makes it easy for the average user
 
 ![](pdfbookmarkeditor.jpg)
 ![](pdfbookmarkpages.jpg)
