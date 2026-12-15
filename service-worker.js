@@ -1,8 +1,11 @@
-const CACHE_NAME = 'pdf-editor-v4';
+const CACHE_NAME = 'pdf-editor-v5';
 const urlsToCache = [
   './',
   './index.html',
   './pdfcolumnsplitter.html',
+  './pdf2html.html',
+  './pdf2html.js',
+  './avif-encoder.js',
   './pdf.min.js',
   './pdf.worker.min.js',
   './pdf-lib.min.js'

@@ -27,13 +27,14 @@
 - Librewolf/Firefox bookmark and it'll be cached
 - Split a 2 column or 3 column PDF into 1 column for readability rather than printout
 - `mutool poster -x 3 -y 1 input.pdf out.pdf` is same thing with `brew install mupdf` splitting 3 columns into one but doing it with PDFlib makes it easy for the average user
+- PDF to HTML using avif images.  Idea is to get it 30 to 50% smaller than a PDF tht is already compressed.  Either as a zip file with an index.html an an avif images dir or a single html file with avif images embedded using base64 encoding (adds 33% overhead for images)
 
 ![](pdfbookmarkeditor.jpg)
 ![](pdfbookmarkpages.jpg)
 ![](pdfbookmarksearch.jpg)
 ![](pdfcolumnsplitter.jpg)
 
- There should be a free PDF editor for bookmarks without ads, freemium or a subscription.  I looked but never could find one.  Just a few python command line ones that work great for advanced users. This app is all local.  No cdn (content delivery networks) either just 5 files loaded ~4MB total (index.html 120KB, pdf.worker.min.js 1.1MB, pdf-lib.min.js 525KB, pdf.min.js 320KB, index.min.js 19KB)
+ There should be a free PDF editor for bookmarks without ads, freemium or a subscription.  I looked but never could find one.  Just a few python command line ones that work great for advanced users. This app is all local.  No cdn (content delivery networks) either just 5 files loaded ~4MB total (index.html 120KB, pdf.worker.min.js 1.1MB, pdf-lib.min.js 525KB, pdf.min.js 320KB, index.min.js 19KB).  If you use the PDF to HTML then an additional (avif_enc.wasm 3.5MB, avif_enc.js 40KB) are loaded.
 
 For annotation, adding text, highlighting, adding a signature just open PDF in Firefox / Librewolf.
 
