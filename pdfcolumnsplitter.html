@@ -26,6 +26,14 @@ canvas{display:block;max-width:100%;background:#fff}
 .cut::after{content:"";position:absolute;background:#e0334c}
 .cut.v::after{left:8px;top:0;bottom:0;width:2px}
 .cut.h::after{top:8px;left:0;right:0;height:2px}
+.ord{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:.85rem;color:var(--mut)}
+.ord>span{min-width:6em;white-space:nowrap}
+.rev{flex-shrink:0;padding:6px 12px}
+.rev[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:44px;padding:6px 12px;font-weight:600;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.tag{position:absolute;top:6px;transform:translateX(-50%);min-width:26px;text-align:center;border-radius:13px;background:var(--acc);color:#fff;font:600 14px/26px system-ui,sans-serif;pointer-events:none}
 #msg{min-height:1.5em;color:var(--fg)}
 [hidden]{display:none!important}
 </style></head><body><main>
@@ -40,15 +48,16 @@ canvas{display:block;max-width:100%;background:#fff}
         <label>Overlap (pt)<input id="ov" type="number" min="0" max="72" value="0"></label>
         <label>Don't split pages<input id="skip" type="text" placeholder="e.g. 1, 8-9"></label>
     </div>
-    <div class="row checks">
-        <label><input id="rtl" type="checkbox"> Right to left</label>
-        <label><input id="oddCover" type="checkbox"> Odd pages: last column first</label>
+    <div id="orders">
+        <div class="ord"><span>Odd pages</span><div id="oddOrder" class="chips" role="group" aria-label="Column order on odd pages"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on odd pages">⇄ Reverse</button></div>
+        <div class="ord"><span>Even pages</span><div id="evenOrder" class="chips" role="group" aria-label="Column order on even pages"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on even pages">⇄ Reverse</button></div>
+        <p>Drag the letters into reading order. You can also tap one and then its new spot, or use the arrow keys.</p>
     </div>
  <p>Drag the red lines to fit the columns. Drag the outer ones inward to trim margins.</p>
  <div class="row"><button id="prev">‹ Previous</button><span id="num"></span><button id="next">Next ›</button><button id="reset">Reset lines</button><button id="go">Split and download</button></div>
  <div id="stage"><canvas id="cv"></canvas></div>
 </div>
-<p>ReflowPDF splits columns also and a few additional features like 2x2 but most importantly use Arabic, Chinese and many other languages.</p><a class="back" href="https://pdf.newzone.top/en/" target="_blank">https://pdf.newzone.top</a>
+<p>ReflowPDF splits columns also and a few additional features like 2x2 but most importantly use Arabic, Chinese and many other languages for the user interface.</p><a class="back" href="https://pdf.newzone.top/en/" target="_blank">https://pdf.newzone.top</a>
 <p id="msg" role="status"></p>
 </main>
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
@@ -130,20 +139,71 @@ const mod=id=>import(URL.createObjectURL(new Blob([$(id).textContent],{type:'tex
 let bytes,name,view,pageNo=1,cx,cy,task;
 const even=n=>Array.from({length:n+1},(_,i)=>i/n);
 const count=id=>Math.min(12,Math.max(1,Math.round(+$(id).value)||1));
-const reset=()=>{cx=even(count('x'));cy=even(count('y'));lines()};
+const reset=()=>{cx=even(count('x'));cy=even(count('y'));lines();chips()};
+const letter=i=>String.fromCharCode(65+i);
+
+// column order: the order of the letter buttons in each row is the order used
+let picked=null,drag=null,dragged=false;
+function pick(chip){picked?.setAttribute('aria-pressed','false');picked=chip;picked?.setAttribute('aria-pressed','true')}
+function chips(){
+ const n=count('x'); $('orders').hidden=n<2;
+ for(const row of [$('oddOrder'),$('evenOrder')]){
+  if(row.children.length===n)continue; // keep the chosen order unless the column count changes
+  pick(null);
+  row.replaceChildren(...Array.from({length:n},(_,i)=>{
+   const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=letter(i); b.dataset.col=i;
+   b.setAttribute('aria-pressed','false'); return b;}));
+ }
+ sync();
+}
+// Reverse is lit whenever a row reads right to left, however it got that way
+const isReversed=row=>[...row.children].every((b,i,all)=>+b.dataset.col===all.length-1-i);
+function sync(){for(const row of [$('oddOrder'),$('evenOrder')])row.nextElementSibling.setAttribute('aria-pressed',isReversed(row))}
+function place(chip,target){ // move chip to target's spot, within one row
+ if(chip===target||chip.parentNode!==target.parentNode)return false;
+ const all=[...chip.parentNode.children];
+ all.indexOf(chip)<all.indexOf(target)?target.after(chip):target.before(chip);
+ sync(); return true;
+}
+$('orders').onpointerdown=e=>{drag=e.target.closest('.chip');dragged=false};
+addEventListener('pointermove',e=>{
+ const t=drag&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.chip');
+ if(t&&place(drag,t)){dragged=true;pick(null)}
+});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointercancel',()=>drag=null);
+$('orders').onclick=e=>{
+ const rev=e.target.closest('.rev');
+ if(rev){ // on: right to left, off: back to left to right
+  const row=rev.previousElementSibling, dir=isReversed(row)?1:-1;
+  pick(null); row.append(...[...row.children].sort((a,b)=>dir*(a.dataset.col-b.dataset.col))); sync(); return;
+ }
+ const b=e.target.closest('.chip'); if(!b||dragged){dragged=false;return}
+ if(picked&&place(picked,b))pick(null); else pick(picked===b?null:b);
+};
+$('orders').onkeydown=e=>{
+ const b=e.target.closest('.chip'); dragged=false;
+ if(!b||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();
+ const t=e.key==='ArrowLeft'?b.previousElementSibling:b.nextElementSibling;
+ if(t){place(b,t);b.focus()}
+};
 
 function lines(){
- const s=$('stage'); s.querySelectorAll('.cut').forEach(e=>e.remove());
+ const s=$('stage'); s.querySelectorAll('.cut,.tag').forEach(e=>e.remove());
  for(const [cuts,dir,prop] of [[cx,'v','left'],[cy,'h','top']]) cuts.forEach((c,i)=>{
   const d=document.createElement('div'); d.className='cut '+dir; d.style[prop]=c*100+'%';
   d.onpointerdown=e=>{d.setPointerCapture(e.pointerId);
    d.onpointermove=ev=>{const r=$('cv').getBoundingClientRect();
     let f=dir==='v'?(ev.clientX-r.left)/r.width:(ev.clientY-r.top)/r.height;
     f=Math.max(i?cuts[i-1]+.02:0,Math.min(i<cuts.length-1?cuts[i+1]-.02:1,f));
-    cuts[i]=f; d.style[prop]=f*100+'%';};
+    cuts[i]=f; d.style[prop]=f*100+'%'; tags();};
    d.onpointerup=()=>d.onpointermove=null;};
   s.append(d);});
+ cx.slice(1).forEach((_,i)=>{const t=document.createElement('span');t.className='tag';t.textContent=letter(i);s.append(t)});
+ tags();
 }
+function tags(){$('stage').querySelectorAll('.tag').forEach((t,i)=>t.style.left=(cx[i]+cx[i+1])*50+'%')}
 let drawing=Promise.resolve();
 function draw(){ return drawing=drawing.then(async()=>{
  const p=await view.getPage(pageNo), v1=p.getViewport({scale:1});
@@ -177,7 +237,7 @@ function parsePages(t){
 
 async function split(){
  const {PDFDocument,PDFName,PDFArray}=PDFLib;
- const skip=parsePages($('skip').value), ov=Math.max(0,+$('ov').value||0), rtl=$('rtl').checked;
+ const skip=parsePages($('skip').value), ov=Math.max(0,+$('ov').value||0);
  const doc=await PDFDocument.load(bytes,{updateMetadata:false}), ctx=doc.context;
  const pages=doc.getPages(), tree=doc.catalog.Pages(), rootRef=doc.catalog.get(PDFName.of('Pages'));
  const kids=ctx.obj([]);
@@ -191,16 +251,10 @@ async function split(){
   const side=rot%180?[box.height,box.width]:[box.width,box.height];
   const annots=node.Annots();
   const nCols=cx.length-1, nRows=cy.length-1;
-  // column visit order for this source page (n is 0-based -> page is n+1)
-  const colOrder=Array.from({length:nCols},(_,i)=>i);
-  if(rtl) colOrder.reverse();
-  if($('oddCover').checked && nCols>1 && (n+1)%2===1){
-   // move the visually-last column (the cover) to the front
-   colOrder.unshift(colOrder.pop());
-  }
+  // column order for this source page (n is 0-based -> page is n+1)
+  const colOrder=[...$((n+1)%2?'oddOrder':'evenOrder').children].map(b=>+b.dataset.col);
   const tiles=[];
-  for(const c of colOrder)for(let j=0;j<nRows;j++){
-   const i=rtl?nCols-1-c:c;              // restore rtl-mapped index for crop math
+  for(const i of colOrder)for(let j=0;j<nRows;j++){
    const u=[Math.max(0,cx[i]-(i?ov/2/side[0]:0)),Math.min(1,cx[i+1]+(i<cx.length-2?ov/2/side[0]:0))];
    const v=[Math.max(0,cy[j]-(j?ov/2/side[1]:0)),Math.min(1,cy[j+1]+(j<cy.length-2?ov/2/side[1]:0))];
    const pt=(a,b)=>{const {x,y,width:w,height:h}=box;
