@@ -34,7 +34,7 @@
 ![](pdfbookmarksearch.jpg)
 ![](pdfcolumnsplitter.jpg)
 
- There should be a free PDF editor for bookmarks without ads, freemium or a subscription.  I looked but never could find one.  Just a few python command line ones that work great for advanced users. This app is all local.  No cdn (content delivery networks) either just 5 files loaded ~4MB total (index.html 120KB, pdf.worker.min.js 1.1MB, pdf-lib.min.js 525KB, pdf.min.js 320KB, index.min.js 19KB).  If you use the PDF to HTML then an additional (avif_enc.wasm 3.5MB, avif_enc.js 40KB) are loaded.
+ There should be a free PDF editor for bookmarks without ads, freemium or a subscription.  I looked but never could find one.  Just a few python command line ones that work great for advanced users. This app is all local.  No cdn (content delivery networks) either just 5 files loaded ~4MB total (index.html 120KB, pdf.worker.min.js 1.1MB, pdf-lib.min.js 525KB, pdf.min.js 320KB, index.min.js 19KB).  If you use the PDF to HTML then an additional (avif_enc.wasm.gz 1.1MB, avif_enc.js 40KB) are loaded.
 
 For annotation, adding text, highlighting, adding a signature just open PDF in Firefox / Librewolf.
 

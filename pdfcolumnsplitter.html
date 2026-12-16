@@ -7,6 +7,8 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding:24px 16px}
 h1{font-size:1.5rem;margin:0}p{color:var(--mut);margin:.3em 0 1em}
+a.back{color:#aaa;font-size:13px;text-decoration:none}
+a.back:hover{color:#667eea}
 #drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:28px;text-align:center;background:var(--card);cursor:pointer}
 #drop.over{border-color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;align-items:end}
@@ -46,8 +48,7 @@ canvas{display:block;max-width:100%;background:#fff}
  <div class="row"><button id="prev">‹ Previous</button><span id="num"></span><button id="next">Next ›</button><button id="reset">Reset lines</button><button id="go">Split and download</button></div>
  <div id="stage"><canvas id="cv"></canvas></div>
 </div>
-<a href="https://pdf.newzone.top/en/" target="_blank">https://pdf.newzone.top/en</a>
-<p>ReflowPDF splits columns also and a few additional features like 2x2 but most importantly use Arabic, Chinese and many other languages.</p>
+<p>ReflowPDF splits columns also and a few additional features like 2x2 but most importantly use Arabic, Chinese and many other languages.</p><a class="back" href="https://pdf.newzone.top/en/" target="_blank">https://pdf.newzone.top</a>
 <p id="msg" role="status"></p>
 </main>
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t=t||self).PDFLib={})}(this,(function(t){"use strict";
