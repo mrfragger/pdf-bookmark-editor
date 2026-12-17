@@ -26,7 +26,7 @@ canvas{display:block;max-width:100%;background:#fff}
 .cut::after{content:"";position:absolute;background:#e0334c}
 .cut.v::after{left:8px;top:0;bottom:0;width:2px}
 .cut.h::after{top:8px;left:0;right:0;height:2px}
-.ord{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:.85rem;color:var(--mut)}
+.ord{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:8px 0;font-size:.85rem;color:var(--mut)}
 .ord>span{min-width:6em;white-space:nowrap}
 .rev{flex-shrink:0;padding:6px 12px}
 .rev[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -39,6 +39,9 @@ canvas{display:block;max-width:100%;background:#fff}
 #shared{border:0;margin:0;padding:0;min-width:0}
 #num{position:relative;align-self:center;white-space:nowrap}
 #num small{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:.75rem;line-height:1;color:var(--mut)}
+#quick{align-items:center;margin-left:8px}
+.q{min-width:38px;padding:6px 10px}
+.q[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 #msg{min-height:1.5em;color:var(--fg)}
 [hidden]{display:none!important}
 </style></head><body><main>
@@ -60,7 +63,7 @@ canvas{display:block;max-width:100%;background:#fff}
         <div class="ord"><span>Odd pages</span><div id="oddOrder" class="chips" role="group" aria-label="Column order on odd pages"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on odd pages">⇄ Reverse</button></div>
         <div class="ord"><span>Even pages</span><div id="evenOrder" class="chips" role="group" aria-label="Column order on even pages"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on even pages">⇄ Reverse</button></div>
         </fieldset>
-        <div class="ord"><span>This page</span><div id="pageOrder" class="chips" role="group" aria-label="Column order on this page"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on this page">⇄ Reverse</button></div>
+        <div class="ord"><span>This page</span><div id="pageOrder" class="chips" role="group" aria-label="Column order on this page"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on this page">⇄ Reverse</button><div id="quick" class="chips" role="group" aria-label="Number of columns on this page">Columns<button type="button" class="q" data-n="1" aria-pressed="false">1</button><button type="button" class="q" data-n="2" aria-pressed="false">2</button><button type="button" class="q" data-n="3" aria-pressed="false">3</button><button type="button" class="q" data-n="4" aria-pressed="false">4</button></div></div>
         <p><span id="orderHelp">Drag the letters into reading order. You can also tap one and then its new spot, or use the arrow keys.</span> Drag the red lines to fit the columns. Drag the outer ones inward to trim margins.</p>
     </div>
  <div class="row"><button id="prev">‹ Previous</button><span id="num"></span><button id="next">Next ›</button><button id="reset">Reset lines</button><button id="go">Split and download</button></div>
@@ -170,9 +173,10 @@ function chips(){ // keep the chosen order unless the column count changes
  visibility(); sync();
 }
 function visibility(){
- const one=$('each').checked, shared=$('oddOrder').children.length>1, page=one&&$('pageOrder').children.length>1;
+ const one=$('each').checked, shared=$('oddOrder').children.length>1, n=$('pageOrder').children.length, page=one&&n>1;
  $('shared').hidden=!shared||one; $('eachHelp').hidden=!one;
- $('pageOrder').parentNode.hidden=!page; $('orderHelp').hidden=!(page||(shared&&!one));
+ $('pageOrder').parentNode.hidden=!one; $('pageOrder').hidden=$('pageOrder').nextElementSibling.hidden=!page;
+ for(const q of $('quick').querySelectorAll('.q'))q.setAttribute('aria-pressed',+q.dataset.n===n); $('orderHelp').hidden=!(page||(shared&&!one));
 }
 function settingsFor(n){
  return ($('each').checked&&own.get(n))||{cx:base.cx,cy:base.cy,order:orderOf($(n%2?'oddOrder':'evenOrder'))};
@@ -208,6 +212,12 @@ addEventListener('pointermove',e=>{
 addEventListener('pointerup',()=>drag=null);
 addEventListener('pointercancel',()=>drag=null);
 $('orders').onclick=e=>{
+ const q=e.target.closest('.q');
+ if(q){ // set this page's column count; row lines stay where they are
+  const n=+q.dataset.n;
+  if(n!==cx.length-1){$('x').value=n; cx=even(n); lines(); chips(); commit()}
+  return;
+ }
  const rev=e.target.closest('.rev');
  if(rev){ // on: right to left, off: back to left to right
   const row=rev.previousElementSibling, dir=isReversed(row)?1:-1;
