@@ -37,6 +37,8 @@ canvas{display:block;max-width:100%;background:#fff}
 .tag b,.tag i{min-width:26px;text-align:center;border-radius:13px;background:var(--acc);font-style:normal}
 .tag i{background:#b45309;padding:0 3px}
 #shared{border:0;margin:0;padding:0;min-width:0}
+#num{position:relative;align-self:center;white-space:nowrap}
+#num small{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:.75rem;line-height:1;color:var(--mut)}
 #msg{min-height:1.5em;color:var(--fg)}
 [hidden]{display:none!important}
 </style></head><body><main>
@@ -187,7 +189,7 @@ function show(){ // load the settings that apply to the page shown
  lines(); visibility(); sync(); label();
 }
 function label(){
- $('num').textContent=`Page ${pageNo} of ${view.numPages}`+($('each').checked&&own.has(pageNo)?' (changed)':'');
+ $('num').innerHTML=($('each').checked&&own.has(pageNo)?'<small>(changed)</small>':'')+`Page ${pageNo} of ${view.numPages}`;
 }
 // Reverse is lit whenever a row reads right to left, however it got that way
 const isReversed=row=>[...row.children].every((b,i,all)=>+b.dataset.col===all.length-1-i);
