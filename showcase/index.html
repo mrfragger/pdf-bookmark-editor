@@ -28,7 +28,7 @@
   }
 
   .wrap {
-    max-width: 880px;
+    max-width: 920px;
     margin: 0 auto;
   }
 
@@ -41,7 +41,18 @@
   .summary {
     color: var(--muted);
     font-size: 0.9rem;
-    margin: 0 0 1.5rem;
+    margin: 0 0 1rem;
+  }
+
+  .summary a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .summary a:hover,
+  .summary a:focus-visible {
+    color: var(--accent-hover);
+    text-decoration: underline;
   }
 
   ul {
@@ -56,29 +67,36 @@
 
   li + li { border-top: 1px solid var(--border); }
 
-  li a {
+  li {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 1rem;
     padding: 0.75rem 1rem;
-    text-decoration: none;
-    color: var(--accent);
-    transition: background 0.12s ease, color 0.12s ease;
+    transition: background 0.12s ease;
   }
 
-  li a:hover,
-  li a:focus-visible {
+  li:hover {
     background: var(--panel-hover);
+  }
+
+  .name {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .name a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .name a:hover,
+  .name a:focus-visible {
     color: var(--accent-hover);
+    text-decoration: underline;
     outline: none;
   }
-
-  li a:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--accent);
-  }
-
-  .name { font-weight: 500; }
 
   .zip {
     color: var(--muted);
@@ -105,40 +123,41 @@
 
   <h1>Islam Pamphlets &amp; Troid Leaflets</h1>
   <p class="summary">
-    24 files &middot; 256.53 MB ZIP &middot; 851.50 MB original PDF (~69.9% smaller) &middot; 1,722 pages
+    24 files &middot; 259.50 MB ZIP &middot; 858.81 MB original PDF (~69.8% smaller) &middot; 1,728 pages
   </p>
 
   <p class="summary">
-      Showcasing <a href="../">PDF Bookmark Editor</a> using PDF split columns and then batch processing the PDFs to HTML which took about 2 hours and 30 mins on a Mac M1.
+    Showcasing <a href="../" target="_blank" rel="noopener">PDF Bookmark Editor</a> using PDF split columns and then batch processing the PDFs to HTML, which took about 2 hours and 30 mins on a Mac M1.
+  </p>
 
   <ul>
-    <li><a href="IslamPamphletsAlbanian/index.html"><span class="name">IslamPamphletsAlbanian<span class="zip">.zip</span></span><span class="meta">8.20 MB &middot; 66 pages</span></a></li>
-    <li><a href="IslamPamphletsArabic/index.html"><span class="name">IslamPamphletsArabic<span class="zip">.zip</span></span><span class="meta">2.17 MB &middot; 24 pages</span></a></li>
-    <li><a href="IslamPamphletsBosnian/index.html"><span class="name">IslamPamphletsBosnian<span class="zip">.zip</span></span><span class="meta">8.73 MB &middot; 72 pages</span></a></li>
-    <li><a href="IslamPamphletsChineseSimplified/index.html"><span class="name">IslamPamphletsChineseSimplified<span class="zip">.zip</span></span><span class="meta">20.39 MB &middot; 173 pages</span></a></li>
-    <li><a href="IslamPamphletsChineseTraditional/index.html"><span class="name">IslamPamphletsChineseTraditional<span class="zip">.zip</span></span><span class="meta">14.21 MB &middot; 120 pages</span></a></li>
-    <li><a href="IslamPamphletsCzech/index.html"><span class="name">IslamPamphletsCzech<span class="zip">.zip</span></span><span class="meta">7.53 MB &middot; 60 pages</span></a></li>
-    <li><a href="IslamPamphletsDanish/index.html"><span class="name">IslamPamphletsDanish<span class="zip">.zip</span></span><span class="meta">6.44 MB &middot; 48 pages</span></a></li>
-    <li><a href="IslamPamphletsDutch/index.html"><span class="name">IslamPamphletsDutch<span class="zip">.zip</span></span><span class="meta">9.33 MB &middot; 66 pages</span></a></li>
-    <li><a href="IslamPamphletsEnglish/index.html"><span class="name">IslamPamphletsEnglish<span class="zip">.zip</span></span><span class="meta">16.12 MB &middot; 120 pages</span></a></li>
-    <li><a href="IslamPamphletsFilipino/index.html"><span class="name">IslamPamphletsFilipino<span class="zip">.zip</span></span><span class="meta">8.67 MB &middot; 60 pages</span></a></li>
-    <li><a href="IslamPamphletsFrench/index.html"><span class="name">IslamPamphletsFrench<span class="zip">.zip</span></span><span class="meta">20.70 MB &middot; 144 pages</span></a></li>
-    <li><a href="IslamPamphletsGerman/index.html"><span class="name">IslamPamphletsGerman<span class="zip">.zip</span></span><span class="meta">3.20 MB &middot; 24 pages</span></a></li>
-    <li><a href="IslamPamphletsIndonesian/index.html"><span class="name">IslamPamphletsIndonesian<span class="zip">.zip</span></span><span class="meta">20.50 MB &middot; 132 pages</span></a></li>
-    <li><a href="IslamPamphletsItalian/index.html"><span class="name">IslamPamphletsItalian<span class="zip">.zip</span></span><span class="meta">8.17 MB &middot; 66 pages</span></a></li>
-    <li><a href="IslamPamphletsLithuanian/index.html"><span class="name">IslamPamphletsLithuanian<span class="zip">.zip</span></span><span class="meta">3.40 MB &middot; 30 pages</span></a></li>
-    <li><a href="IslamPamphletsMyanmar(Burmese)/index.html"><span class="name">IslamPamphletsMyanmar(Burmese)<span class="zip">.zip</span></span><span class="meta">14.23 MB &middot; 66 pages</span></a></li>
-    <li><a href="IslamPamphletsNepali/index.html"><span class="name">IslamPamphletsNepali<span class="zip">.zip</span></span><span class="meta">4.52 MB &middot; 36 pages</span></a></li>
-    <li><a href="IslamPamphletsPolish/index.html"><span class="name">IslamPamphletsPolish<span class="zip">.zip</span></span><span class="meta">8.49 MB &middot; 66 pages</span></a></li>
-    <li><a href="IslamPamphletsPortuguese/index.html"><span class="name">IslamPamphletsPortuguese<span class="zip">.zip</span></span><span class="meta">2.41 MB &middot; 18 pages</span></a></li>
-    <li><a href="IslamPamphletsRussian/index.html"><span class="name">IslamPamphletsRussian<span class="zip">.zip</span></span><span class="meta">3.75 MB &middot; 30 pages</span></a></li>
-    <li><a href="IslamPamphletsSerbian/index.html"><span class="name">IslamPamphletsSerbian<span class="zip">.zip</span></span><span class="meta">8.94 MB &middot; 72 pages</span></a></li>
-    <li><a href="IslamPamphletsSpanish/index.html"><span class="name">IslamPamphletsSpanish<span class="zip">.zip</span></span><span class="meta">12.52 MB &middot; 99 pages</span></a></li>
-    <li><a href="IslamPamphletsXhosa/index.html"><span class="name">IslamPamphletsXhosa<span class="zip">.zip</span></span><span class="meta">3.08 MB &middot; 24 pages</span></a></li>
-    <li><a href="TroidLeafletsEnglish(2026)/index.html"><span class="name">TroidLeafletsEnglish(2026)<span class="zip">.zip</span></span><span class="meta">40.10 MB &middot; 170 pages</span></a></li>
-  </ul>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsAlbanian/index.html" target="_blank" rel="noopener">Albanian</a><span class="zip">.zip</span></span><span class="meta">8.20 MB &middot; 25.95 MB PDF &middot; ~68.4% less &middot; 66 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsArabic/index.html" target="_blank" rel="noopener">Arabic</a><span class="zip">.zip</span></span><span class="meta">2.17 MB &middot; 15.05 MB PDF &middot; ~85.6% less &middot; 24 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsBosnian/index.html" target="_blank" rel="noopener">Bosnian</a><span class="zip">.zip</span></span><span class="meta">8.73 MB &middot; 67.33 MB PDF &middot; ~87.0% less &middot; 72 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsChineseSimplified/index.html" target="_blank" rel="noopener">ChineseSimplified</a><span class="zip">.zip</span></span><span class="meta">20.39 MB &middot; 49.81 MB PDF &middot; ~59.1% less &middot; 173 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsChineseTraditional/index.html" target="_blank" rel="noopener">ChineseTraditional</a><span class="zip">.zip</span></span><span class="meta">14.21 MB &middot; 43.81 MB PDF &middot; ~67.6% less &middot; 120 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsCzech/index.html" target="_blank" rel="noopener">Czech</a><span class="zip">.zip</span></span><span class="meta">7.53 MB &middot; 19.19 MB PDF &middot; ~60.7% less &middot; 60 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsDanish/index.html" target="_blank" rel="noopener">Danish</a><span class="zip">.zip</span></span><span class="meta">6.44 MB &middot; 17.29 MB PDF &middot; ~62.7% less &middot; 48 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsDutch/index.html" target="_blank" rel="noopener">Dutch</a><span class="zip">.zip</span></span><span class="meta">9.33 MB &middot; 23.85 MB PDF &middot; ~60.9% less &middot; 66 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsEnglish/index.html" target="_blank" rel="noopener">English</a><span class="zip">.zip</span></span><span class="meta">16.12 MB &middot; 42.37 MB PDF &middot; ~61.9% less &middot; 120 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsFilipino/index.html" target="_blank" rel="noopener">Filipino</a><span class="zip">.zip</span></span><span class="meta">8.67 MB &middot; 24.08 MB PDF &middot; ~64.0% less &middot; 60 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsFrench/index.html" target="_blank" rel="noopener">French</a><span class="zip">.zip</span></span><span class="meta">20.70 MB &middot; 55.51 MB PDF &middot; ~62.7% less &middot; 144 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsGerman/index.html" target="_blank" rel="noopener">German</a><span class="zip">.zip</span></span><span class="meta">3.20 MB &middot; 8.84 MB PDF &middot; ~63.8% less &middot; 24 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsIndonesian/index.html" target="_blank" rel="noopener">Indonesian</a><span class="zip">.zip</span></span><span class="meta">20.50 MB &middot; 56.20 MB PDF &middot; ~63.5% less &middot; 132 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsItalian/index.html" target="_blank" rel="noopener">Italian</a><span class="zip">.zip</span></span><span class="meta">8.17 MB &middot; 22.46 MB PDF &middot; ~63.6% less &middot; 66 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsLithuanian/index.html" target="_blank" rel="noopener">Lithuanian</a><span class="zip">.zip</span></span><span class="meta">3.40 MB &middot; 9.42 MB PDF &middot; ~63.9% less &middot; 30 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsMyanmar(Burmese)/index.html" target="_blank" rel="noopener">Myanmar(Burmese)</a><span class="zip">.zip</span></span><span class="meta">14.23 MB &middot; 57.64 MB PDF &middot; ~75.3% less &middot; 66 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsNepali/index.html" target="_blank" rel="noopener">Nepali</a><span class="zip">.zip</span></span><span class="meta">4.52 MB &middot; 55.82 MB PDF &middot; ~91.9% less &middot; 36 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsPolish/index.html" target="_blank" rel="noopener">Polish</a><span class="zip">.zip</span></span><span class="meta">8.49 MB &middot; 26.82 MB PDF &middot; ~68.3% less &middot; 66 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsPortuguese/index.html" target="_blank" rel="noopener">Portuguese</a><span class="zip">.zip</span></span><span class="meta">2.41 MB &middot; 7.75 MB PDF &middot; ~68.9% less &middot; 18 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsRussian/index.html" target="_blank" rel="noopener">Russian</a><span class="zip">.zip</span></span><span class="meta">3.75 MB &middot; 29.92 MB PDF &middot; ~87.5% less &middot; 30 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsSerbian/index.html" target="_blank" rel="noopener">Serbian</a><span class="zip">.zip</span></span><span class="meta">8.94 MB &middot; 64.22 MB PDF &middot; ~86.1% less &middot; 72 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsSpanish/index.html" target="_blank" rel="noopener">Spanish</a><span class="zip">.zip</span></span><span class="meta">12.52 MB &middot; 27.47 MB PDF &middot; ~54.4% less &middot; 99 pages</span></li>
+    <li><span class="name">IslamPamphlets<a href="IslamPamphletsXhosa/index.html" target="_blank" rel="noopener">Xhosa</a><span class="zip">.zip</span></span><span class="meta">3.08 MB &middot; 7.19 MB PDF &middot; ~57.1% less &middot; 24 pages</span></li>
+    <li><span class="name">TroidLeaflets<a href="TroidLeafletsEnglish(2026)/index.html" target="_blank" rel="noopener">English</a><span class="zip">.zip</span></span><span class="meta">40.10 MB &middot; 98.8 MB PDF &middot; ~59.4% less &middot; 170 pages</span></li>
+      </ul>
 
-  <footer>Totals: 259.50 MB ZIP &middot; 854.47 MB PDF &middot; 594.97 MB saved (~69.6%) &middot; 1,728 pages</footer>
+      <footer>Totals: 259.50 MB ZIP &middot; 858.81 MB PDFs &middot; 599.31 MB saved (~69.8%) &middot; 1,728 pages</footer>
 
 </div>
 </body>
