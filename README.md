@@ -59,5 +59,4 @@ gs -sDEVICE=pdfwrite -dPDFSETTINGS=/screen -dNOPAUSE -dBATCH -sOutputFile=compre
 gs -sDEVICE=pdfwrite -dSubsetFonts=true -dPDFSETTINGS=/screen -dNOPAUSE -dBATCH -sOutputFile=compressed.pdf input.pdf
 ```
 
-Showcase showing PDF column splits to PDF to HTML from 855MB to 260MB savings of 70%.
-![Showcase Islamic Pamphlets](showcase/index.html)
+[Showcase: PDF column splits & PDF-to-HTML (855 MB → 260 MB, ~70% savings)](https://mrfragger.github.io/pdf-bookmark-editor/showcase/)
