@@ -49,29 +49,6 @@
     r.readAsDataURL(blob);
   });
 
-  // ---------- invisible text layer, so real-text PDFs stay searchable ----------
-  const measure = document.createElement('canvas').getContext('2d');
-  async function textLayer(page, view) {
-    const { items } = await page.getTextContent();
-    let out = '';
-    for (const it of items) {
-      if (!it.str) { if (it.hasEOL) out += '<br>'; continue; }
-      const t = pdfjs.Util.transform(view.transform, it.transform);
-      const size = Math.hypot(t[2], t[3]);
-      if (!size) continue;
-      const angle = Math.atan2(t[1], t[0]);
-      measure.font = `${size}px sans-serif`;
-      const natural = measure.measureText(it.str).width;
-      const sx = natural ? it.width / natural : 1;
-      const x = t[4] + size * 0.8 * Math.sin(angle);
-      const y = t[5] - size * 0.8 * Math.cos(angle);
-      out += `<span style="left:${(x / view.width * 100).toFixed(2)}%;top:${(y / view.height * 100).toFixed(2)}%;` +
-        `font-size:${(size / view.width * 100).toFixed(3)}cqw;transform:rotate(${angle.toFixed(4)}rad) scaleX(${sx.toFixed(3)})">` +
-        `${esc(it.str)}</span>${it.hasEOL ? '<br>' : ''}`;
-    }
-    return out;
-  }
-
   // page number a link or bookmark points to, or null
   async function destPage(doc, raw) {
     try {
@@ -129,9 +106,7 @@
   const CSS = `body{margin:0;padding:8px;background:#525659}
 .p{position:relative;container-type:inline-size;margin:0 auto 8px;background:#fff;overflow:hidden}
 .p img{display:block;width:100%;height:100%}
-.p span{position:absolute;color:transparent;white-space:pre;font-family:sans-serif;line-height:1;transform-origin:0 0}
-.p br{user-select:none}.p a{position:absolute}
-::selection{background:rgba(0,100,255,.3)}
+.p a{position:absolute}
 nav{position:fixed;top:0;bottom:0;left:0;width:290px;box-sizing:border-box;overflow:auto;padding:52px 8px 16px;background:#2b2b2b;color:#fff;font:14px/1.35 system-ui,sans-serif}
 nav ul{list-style:none;margin:0;padding:0}nav ul ul{padding-left:14px}
 nav a,nav b{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:6px;color:inherit;text-decoration:none}
@@ -176,7 +151,7 @@ nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margi
         await page.render({ canvasContext: ctx, viewport, intent: 'print' }).promise;
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         canvas.width = canvas.height = 0;
-        const extras = await textLayer(page, view) + await linkLayer(doc, page, view, included);
+        const extras = await linkLayer(doc, page, view, included);
         page.cleanup();
 
         jobs.push(pool.encode(worker, { imageData, quality, effort: EFFORT, subsample: 3 })
