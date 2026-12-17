@@ -59,4 +59,4 @@ gs -sDEVICE=pdfwrite -dPDFSETTINGS=/screen -dNOPAUSE -dBATCH -sOutputFile=compre
 gs -sDEVICE=pdfwrite -dSubsetFonts=true -dPDFSETTINGS=/screen -dNOPAUSE -dBATCH -sOutputFile=compressed.pdf input.pdf
 ```
 
-[Showcase: PDF column splits & PDF-to-HTML (855 MB → 260 MB, ~70% savings)](https://mrfragger.github.io/pdf-bookmark-editor/showcase/)
+[Showcase: Islamic pamphelets)](https://mrfragger.github.io/pdf-bookmark-editor/showcase/)PDF column splits & PDF-to-HTML (855 MB → 260 MB, ~70% savings
