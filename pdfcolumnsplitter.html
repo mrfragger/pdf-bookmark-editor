@@ -57,7 +57,7 @@ canvas{display:block;max-width:100%;background:#fff}
         <label>Don't split pages<input id="skip" type="text" placeholder="e.g. 1, 8-9"></label>
     </div>
     <label><input id="each" type="checkbox"> Set each page individually</label>
-    <p id="eachHelp" hidden>Columns, rows and red lines now apply to the page shown. Pages you don't change keep your odd and even settings.</p>
+    <p id="eachHelp" hidden>Columns, rows and red lines now apply to the page shown. Pages you don't change keep your odd and even settings. Press 1–4 to set the number of columns.</p>
     <div id="orders">
         <fieldset id="shared">
         <div class="ord"><span>Odd pages</span><div id="oddOrder" class="chips" role="group" aria-label="Column order on odd pages"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on odd pages">⇄ Reverse</button></div>
@@ -343,6 +343,12 @@ addEventListener('dragleave',()=>drop.classList.remove('over'));
 addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');open(e.dataTransfer.files[0])});
 $('x').oninput=$('y').oninput=reset; $('reset').onclick=reset;
 $('each').onchange=show;
+addEventListener('keydown',e=>{ // keys 1-4 press the column buttons, unless you are typing in a box
+ if(!$('each').checked||$('tool').hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.target.matches('input:not([type=checkbox])'))return;
+ const n=(e.code.match(/^Digit([1-4])$/)||e.key.match(/^([1-4])$/))?.[1]; // Digit codes also cover AZERTY keyboards
+ if(n){e.preventDefault();$('quick').querySelector(`[data-n="${n}"]`).click()}
+});
 $('prev').onclick=()=>{pageNo=Math.max(1,pageNo-1);show();draw()};
 $('next').onclick=()=>{pageNo=Math.min(view.numPages,pageNo+1);show();draw()};
 $('go').onclick=async()=>{
