@@ -58,3 +58,6 @@ gs -sDEVICE=pdfwrite -dPDFSETTINGS=/screen -dNOPAUSE -dBATCH -sOutputFile=compre
 # in fonts to save even more file size
 gs -sDEVICE=pdfwrite -dSubsetFonts=true -dPDFSETTINGS=/screen -dNOPAUSE -dBATCH -sOutputFile=compressed.pdf input.pdf
 ```
+
+Showcase showing PDF column splits to PDF to HTML from 855MB to 260MB savings of 70%.
+![Showcase Islamic Pamphlets](showcase/index.html)
