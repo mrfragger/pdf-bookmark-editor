@@ -24,7 +24,8 @@
   // ---------- AVIF encoding: a small pool of avif-encoder.js workers ----------
   function createPool(size) {
     const spawn = () => new Worker('avif-encoder.js', { type: 'module' });
-    const idle = Array.from({ length: size }, spawn);
+    const all = Array.from({ length: size }, spawn);
+    const idle = [...all];
     const waiting = [];
     const acquire = () => idle.length ? Promise.resolve(idle.pop()) : new Promise((r) => waiting.push(r));
     const release = (w) => waiting.length ? waiting.shift()(w) : idle.push(w);
@@ -33,11 +34,11 @@
       encode(worker, job) {
         return new Promise((resolve, reject) => {
           worker.onmessage = (e) => { release(worker); e.data.error ? reject(new Error(e.data.error)) : resolve(e.data.blob); };
-          worker.onerror = (e) => { release(worker); reject(new Error(e.message || 'encoder worker failed to load (check avif-encoder.js, avif_enc.js, avif_enc.wasm)')); };
+          worker.onerror = (e) => { release(worker); reject(new Error(e.message || 'encoder worker failed to load (check avif-encoder.js, avif_enc.js, avif_enc.wasm.gz)')); };
           worker.postMessage(job, [job.imageData.data.buffer]);
         });
       },
-      close() { idle.forEach((w) => w.terminate()); },
+      close() { all.forEach((w) => w.terminate()); }, // busy ones too, so none pile up in a batch
     };
   }
 
@@ -141,14 +142,13 @@ nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margi
 @media screen and (max-width:900px){nav{display:none;z-index:1}nav~main{margin-left:0}#toc:checked~nav{display:block}}
 @media print{nav,.tb,#toc{display:none!important}main{margin:0!important}body{padding:0;background:#fff}.p{margin:0;width:100%!important;break-after:page}}`;
 
-  async function convert(file) {
-    if (busy) return;
-    busy = true; cancelled = false;
+  // one PDF -> one download; returns { ok, message }. label is shown before progress in a batch
+  async function convert(file, label) {
     const imageWidth = +$('width').value, quality = +$('quality').value;
     const zipped = $('format').value === 'zip';
     const bar = $('bar'), status = $('status');
-    bar.hidden = false; $('cancel').hidden = false; bar.value = 0;
-    status.textContent = 'Opening ' + file.name + '…';
+    bar.value = 0;
+    status.textContent = label + 'Opening ' + file.name + '…';
     let task, pool;
     try {
       task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
@@ -191,13 +191,13 @@ nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margi
             sections[i] = `<div class="p" id="p${n}" style="width:min(100%,${shownWidth}px);aspect-ratio:${view.width}/${view.height}">` +
               `<img loading="lazy" decoding="async" alt="Page ${n}" src="${src}">${extras}</div>\n`;
             bar.value = ++done / numbers.length;
-            status.textContent = `${done} of ${numbers.length} pages encoded`;
+            status.textContent = `${label}${done} of ${numbers.length} pages encoded`;
           })
           .catch((e) => { failure = failure || e; }));
       }
       await Promise.all(jobs);
       if (failure) throw failure;
-      if (cancelled) { status.textContent = 'Cancelled.'; return; }
+      if (cancelled) return { ok: false, message: 'Cancelled.' };
 
       const name = file.name.replace(/\.pdf$/i, '');
       const toc = await outlineList(doc, await doc.getOutline(), included);
@@ -209,7 +209,7 @@ nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margi
       ], { type: 'text/html' });
       let output = html, filename = name + '.html';
       if (zipped) {
-        status.textContent = 'Zipping…';
+        status.textContent = label + 'Zipping…';
         const zip = new JSZip();
         zip.file('index.html', html);
         // AVIF is already compressed, so store it as is
@@ -224,14 +224,33 @@ nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margi
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
       const saved = (1 - output.size / file.size) * 100;
       const change = `${Math.abs(saved).toFixed(1)}% ${saved >= 0 ? 'less' : 'more'}`;
-      status.textContent = `Saved ${filename}: ${mb(output.size)} (PDF was ${mb(file.size)} ~${change}), ${numbers.length} pages.`;
+      return { ok: true, message: `Saved ${filename}: ${mb(output.size)} (PDF was ${mb(file.size)} ~${change}), ${numbers.length} pages.` };
     } catch (e) {
       console.error(e);
-      status.textContent = e.name === 'PasswordException' ? 'This PDF is password protected.' : 'Failed: ' + e.message;
+      return { ok: false, message: e.name === 'PasswordException' ? 'This PDF is password protected.' : 'Failed: ' + e.message };
     } finally {
       if (pool) pool.close();
       if (task) await task.destroy();
+    }
+  }
+
+  // PDFs are converted one after another, so memory use stays that of a single file
+  async function convertAll(files) {
+    if (busy || !files.length) return;
+    busy = true; cancelled = false;
+    $('bar').hidden = false; $('cancel').hidden = false;
+    const many = files.length > 1, results = [];
+    let saved = 0;
+    try {
+      for (let i = 0; i < files.length && !cancelled; i++) {
+        const { ok, message } = await convert(files[i], many ? `File ${i + 1} of ${files.length}: ` : '');
+        if (ok) saved++;
+        results.push(many && !ok ? `${files[i].name}: ${message}` : message);
+      }
+    } finally {
       busy = false; $('cancel').hidden = true;
+      const head = many ? `${cancelled ? 'Cancelled' : 'Done'}. Saved ${saved} of ${files.length} files.\n` : '';
+      $('status').textContent = head + results.join('\n');
     }
   }
 
@@ -240,10 +259,9 @@ nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margi
   window.addEventListener('dragleave', () => drop.classList.remove('over'));
   window.addEventListener('drop', (e) => {
     e.preventDefault(); drop.classList.remove('over');
-    const f = e.dataTransfer.files[0];
-    if (f) convert(f);
+    convertAll([...e.dataTransfer.files]);
   });
-  $('file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) convert(f); e.target.value = ''; });
+  $('file').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; convertAll(files); });
   $('cancel').addEventListener('click', () => { cancelled = true; });
   $('status').textContent = 'Ready.';
 })();

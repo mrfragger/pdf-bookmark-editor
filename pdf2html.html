@@ -15,7 +15,8 @@ a.back:hover{color:#667eea}
 select,input[type=text]{background:#0f1419;color:#e8e8e8;border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:.3rem}
 progress{width:100%}
 button{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#e8e8e8;border:0;border-radius:6px;padding:.5rem 1rem;cursor:pointer;font-weight:600}
-#status{color:#aaa}
+#status{color:#aaa;white-space:pre-line}
+.tip{color:#aaa;font-size:13px}
 .note{font-size:13px;line-height:1.5;color:#aaa}
 </style>
 </head>
@@ -28,7 +29,8 @@ button{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#e8e8e8;
   <label>Save as <select id="format"><option value="html">Single HTML file</option><option value="zip" selected>ZIP: index.html + images folder</option></select></label>
   <label>Pages <input type="text" id="range" placeholder="all, or 1-5" size="10"></label>
 </div>
-<label id="drop">Drop a PDF here, or click to browse<input type="file" id="file" accept="application/pdf,.pdf" hidden></label>
+<label id="drop">Drop one or more PDFs here, or click to browse<input type="file" id="file" accept="application/pdf,.pdf" multiple hidden></label>
+<p class="tip">For several PDFs, turn off “Ask where to save” in your browser's download settings, and allow multiple downloads if asked. Each file then saves as soon as it is done.</p>
 <p><progress id="bar" value="0" max="1" hidden></progress></p>
 <p id="status">The converter script has not loaded. Check that pdf2html.js is next to this page.</p>
 <button id="cancel" hidden>Cancel</button>
