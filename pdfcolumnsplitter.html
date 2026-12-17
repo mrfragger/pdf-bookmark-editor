@@ -33,7 +33,10 @@ canvas{display:block;max-width:100%;background:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-width:44px;padding:6px 12px;font-weight:600;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .chip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.tag{position:absolute;top:6px;transform:translateX(-50%);min-width:26px;text-align:center;border-radius:13px;background:var(--acc);color:#fff;font:600 14px/26px system-ui,sans-serif;pointer-events:none}
+.tag{position:absolute;top:6px;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:4px;pointer-events:none;font:600 14px/26px system-ui,sans-serif;color:#fff}
+.tag b,.tag i{min-width:26px;text-align:center;border-radius:13px;background:var(--acc);font-style:normal}
+.tag i{background:#b45309;padding:0 3px}
+#shared{border:0;margin:0;padding:0;min-width:0}
 #msg{min-height:1.5em;color:var(--fg)}
 [hidden]{display:none!important}
 </style></head><body><main>
@@ -48,12 +51,16 @@ canvas{display:block;max-width:100%;background:#fff}
         <label>Overlap (pt)<input id="ov" type="number" min="0" max="72" value="0"></label>
         <label>Don't split pages<input id="skip" type="text" placeholder="e.g. 1, 8-9"></label>
     </div>
+    <label><input id="each" type="checkbox"> Set each page individually</label>
+    <p id="eachHelp" hidden>Columns, rows and red lines now apply to the page shown. Pages you don't change keep your odd and even settings.</p>
     <div id="orders">
+        <fieldset id="shared">
         <div class="ord"><span>Odd pages</span><div id="oddOrder" class="chips" role="group" aria-label="Column order on odd pages"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on odd pages">⇄ Reverse</button></div>
         <div class="ord"><span>Even pages</span><div id="evenOrder" class="chips" role="group" aria-label="Column order on even pages"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on even pages">⇄ Reverse</button></div>
-        <p>Drag the letters into reading order. You can also tap one and then its new spot, or use the arrow keys.</p>
+        </fieldset>
+        <div class="ord"><span>This page</span><div id="pageOrder" class="chips" role="group" aria-label="Column order on this page"></div><button type="button" class="rev" aria-pressed="false" aria-label="Reverse order on this page">⇄ Reverse</button></div>
+        <p><span id="orderHelp">Drag the letters into reading order. You can also tap one and then its new spot, or use the arrow keys.</span> Drag the red lines to fit the columns. Drag the outer ones inward to trim margins.</p>
     </div>
- <p>Drag the red lines to fit the columns. Drag the outer ones inward to trim margins.</p>
  <div class="row"><button id="prev">‹ Previous</button><span id="num"></span><button id="next">Next ›</button><button id="reset">Reset lines</button><button id="go">Split and download</button></div>
  <div id="stage"><canvas id="cv"></canvas></div>
 </div>
@@ -137,35 +144,61 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
 const mod=id=>import(URL.createObjectURL(new Blob([$(id).textContent],{type:'text/javascript'})));
 let bytes,name,view,pageNo=1,cx,cy,task;
+let base; // lines shared by every page
+const own=new Map(); // page number -> its own lines and order
 const even=n=>Array.from({length:n+1},(_,i)=>i/n);
 const count=id=>Math.min(12,Math.max(1,Math.round(+$(id).value)||1));
-const reset=()=>{cx=even(count('x'));cy=even(count('y'));lines();chips()};
+const reset=()=>{cx=even(count('x'));cy=even(count('y'));lines();chips();commit()};
 const letter=i=>String.fromCharCode(65+i);
 
 // column order: the order of the letter buttons in each row is the order used
 let picked=null,drag=null,dragged=false;
 function pick(chip){picked?.setAttribute('aria-pressed','false');picked=chip;picked?.setAttribute('aria-pressed','true')}
-function chips(){
- const n=count('x'); $('orders').hidden=n<2;
- for(const row of [$('oddOrder'),$('evenOrder')]){
-  if(row.children.length===n)continue; // keep the chosen order unless the column count changes
-  pick(null);
-  row.replaceChildren(...Array.from({length:n},(_,i)=>{
-   const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=letter(i); b.dataset.col=i;
-   b.setAttribute('aria-pressed','false'); return b;}));
- }
- sync();
+const orderOf=row=>[...row.children].map(b=>+b.dataset.col);
+function fill(row,order){ // rebuild one row of letter buttons
+ pick(null);
+ row.replaceChildren(...order.map(i=>{
+  const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=letter(i); b.dataset.col=i;
+  b.setAttribute('aria-pressed','false'); return b;}));
+}
+function chips(){ // keep the chosen order unless the column count changes
+ const n=count('x'), one=$('each').checked;
+ for(const row of one?[$('pageOrder')]:[$('oddOrder'),$('evenOrder')])
+  if(row.children.length!==n)fill(row,Array.from({length:n},(_,i)=>i));
+ visibility(); sync();
+}
+function visibility(){
+ const one=$('each').checked, shared=$('oddOrder').children.length>1, page=one&&$('pageOrder').children.length>1;
+ $('shared').hidden=!shared||one; $('eachHelp').hidden=!one;
+ $('pageOrder').parentNode.hidden=!page; $('orderHelp').hidden=!(page||(shared&&!one));
+}
+function settingsFor(n){
+ return ($('each').checked&&own.get(n))||{cx:base.cx,cy:base.cy,order:orderOf($(n%2?'oddOrder':'evenOrder'))};
+}
+function commit(){ // store what is on screen, for this page or for all of them
+ if($('each').checked)own.set(pageNo,{cx:[...cx],cy:[...cy],order:orderOf($('pageOrder'))});
+ else base={cx:[...cx],cy:[...cy]};
+ label(); tags();
+}
+function show(){ // load the settings that apply to the page shown
+ const s=settingsFor(pageNo);
+ cx=[...s.cx]; cy=[...s.cy]; $('x').value=cx.length-1; $('y').value=cy.length-1;
+ if($('each').checked)fill($('pageOrder'),s.order);
+ lines(); visibility(); sync(); label();
+}
+function label(){
+ $('num').textContent=`Page ${pageNo} of ${view.numPages}`+($('each').checked&&own.has(pageNo)?' (changed)':'');
 }
 // Reverse is lit whenever a row reads right to left, however it got that way
 const isReversed=row=>[...row.children].every((b,i,all)=>+b.dataset.col===all.length-1-i);
-function sync(){for(const row of [$('oddOrder'),$('evenOrder')])row.nextElementSibling.setAttribute('aria-pressed',isReversed(row))}
+function sync(){for(const row of [$('oddOrder'),$('evenOrder'),$('pageOrder')])row.nextElementSibling.setAttribute('aria-pressed',isReversed(row))}
 function place(chip,target){ // move chip to target's spot, within one row
  if(chip===target||chip.parentNode!==target.parentNode)return false;
  const all=[...chip.parentNode.children];
  all.indexOf(chip)<all.indexOf(target)?target.after(chip):target.before(chip);
- sync(); return true;
+ sync(); commit(); return true;
 }
-$('orders').onpointerdown=e=>{drag=e.target.closest('.chip');dragged=false};
+$('orders').onpointerdown=e=>{drag=e.target.closest('.chip:enabled');dragged=false};
 addEventListener('pointermove',e=>{
  const t=drag&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.chip');
  if(t&&place(drag,t)){dragged=true;pick(null)}
@@ -176,7 +209,7 @@ $('orders').onclick=e=>{
  const rev=e.target.closest('.rev');
  if(rev){ // on: right to left, off: back to left to right
   const row=rev.previousElementSibling, dir=isReversed(row)?1:-1;
-  pick(null); row.append(...[...row.children].sort((a,b)=>dir*(a.dataset.col-b.dataset.col))); sync(); return;
+  pick(null); row.append(...[...row.children].sort((a,b)=>dir*(a.dataset.col-b.dataset.col))); sync(); commit(); return;
  }
  const b=e.target.closest('.chip'); if(!b||dragged){dragged=false;return}
  if(picked&&place(picked,b))pick(null); else pick(picked===b?null:b);
@@ -197,20 +230,26 @@ function lines(){
    d.onpointermove=ev=>{const r=$('cv').getBoundingClientRect();
     let f=dir==='v'?(ev.clientX-r.left)/r.width:(ev.clientY-r.top)/r.height;
     f=Math.max(i?cuts[i-1]+.02:0,Math.min(i<cuts.length-1?cuts[i+1]-.02:1,f));
-    cuts[i]=f; d.style[prop]=f*100+'%'; tags();};
+    cuts[i]=f; d.style[prop]=f*100+'%'; tags(); commit();};
    d.onpointerup=()=>d.onpointermove=null;};
   s.append(d);});
- cx.slice(1).forEach((_,i)=>{const t=document.createElement('span');t.className='tag';t.textContent=letter(i);s.append(t)});
+ cx.slice(1).forEach((_,i)=>{const t=document.createElement('span');t.className='tag';t.innerHTML=`<b>${letter(i)}</b> <i></i>`;s.append(t)});
  tags();
 }
-function tags(){$('stage').querySelectorAll('.tag').forEach((t,i)=>t.style.left=(cx[i]+cx[i+1])*50+'%')}
+function tags(){ // centre each label in its column and show its place in the reading order
+ const order=orderOf($($('each').checked?'pageOrder':pageNo%2?'oddOrder':'evenOrder'));
+ $('stage').querySelectorAll('.tag').forEach((t,i)=>{
+  t.style.left=cx[i]*100+'%'; t.style.width=(cx[i+1]-cx[i])*100+'%';
+  t.lastChild.textContent='#'+(order.indexOf(i)+1);
+ });
+}
 let drawing=Promise.resolve();
 function draw(){ return drawing=drawing.then(async()=>{
  const p=await view.getPage(pageNo), v1=p.getViewport({scale:1});
  const vp=p.getViewport({scale:Math.min(1400/v1.width,1400/v1.height)}), c=$('cv');
  c.width=vp.width;c.height=vp.height;c.style.width=Math.min(vp.width/2,688)+'px';
  await p.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise;
- $('num').textContent=`Page ${pageNo} of ${view.numPages}`;
+ label();
  $('prev').disabled=pageNo===1;$('next').disabled=pageNo===view.numPages;
 }).catch(e=>say('Could not show the preview: '+e.message))}
 
@@ -222,7 +261,8 @@ async function open(f){
   globalThis.pdfjsWorker??=await mod('pw');
   const pdfjs=await mod('pj');
   await task?.destroy(); task=pdfjs.getDocument({data:bytes.slice()}); view=await task.promise;
-  pageNo=1; $('tool').hidden=false; reset(); await draw(); say('');
+  if(base){$('x').value=base.cx.length-1;$('y').value=base.cy.length-1} // drop the last page's counts
+  pageNo=1; own.clear(); $('each').checked=false; visibility(); $('tool').hidden=false; reset(); await draw(); say('');
  }catch(e){say(/encrypt/i.test(e.message)?'This PDF is encrypted. Remove the protection (for example by printing it to a new PDF), then try again.':'Could not open this file: '+e.message)}
 }
 
@@ -250,9 +290,7 @@ async function split(){
   if(skip.has(n+1)){kids.push(page.ref);return}
   const side=rot%180?[box.height,box.width]:[box.width,box.height];
   const annots=node.Annots();
-  const nCols=cx.length-1, nRows=cy.length-1;
-  // column order for this source page (n is 0-based -> page is n+1)
-  const colOrder=[...$((n+1)%2?'oddOrder':'evenOrder').children].map(b=>+b.dataset.col);
+  const {cx,cy,order:colOrder}=settingsFor(n+1), nRows=cy.length-1;
   const tiles=[];
   for(const i of colOrder)for(let j=0;j<nRows;j++){
    const u=[Math.max(0,cx[i]-(i?ov/2/side[0]:0)),Math.min(1,cx[i+1]+(i<cx.length-2?ov/2/side[0]:0))];
@@ -292,8 +330,9 @@ addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
 addEventListener('dragleave',()=>drop.classList.remove('over'));
 addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');open(e.dataTransfer.files[0])});
 $('x').oninput=$('y').oninput=reset; $('reset').onclick=reset;
-$('prev').onclick=()=>{pageNo=Math.max(1,pageNo-1);draw()};
-$('next').onclick=()=>{pageNo=Math.min(view.numPages,pageNo+1);draw()};
+$('each').onchange=show;
+$('prev').onclick=()=>{pageNo=Math.max(1,pageNo-1);show();draw()};
+$('next').onclick=()=>{pageNo=Math.min(view.numPages,pageNo+1);show();draw()};
 $('go').onclick=async()=>{
  $('go').disabled=true; say('Splitting…');
  try{
