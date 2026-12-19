@@ -1,7 +1,9 @@
-const CACHE_NAME = 'pdf-editor-v10';
+const CACHE_NAME = 'pdf-editor-v11';
 const urlsToCache = [
   './',
   './index.html',
+  './joinphotos.html',
+  './joinphotos.js',
   './pdfcolumnsplitter.html',
   './pdf2html.html',
   './pdf2html.js',

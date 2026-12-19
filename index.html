@@ -36,6 +36,9 @@
                 <button id="openPdf2Html" class="btn btn-primary btn-icon-only" title="Convert PDF to a single HTML file using avif images">
                     PDF → html
                 </button>
+                <button id="openJoinPhotos" class="btn btn-primary btn-icon-only" title="Combine multiple images into one (jpg, png, avif)">
+                    Combine Images
+                </button>
                 <div class="pdf-info">
                     <span id="pdfName"></span>
                     <div style="flex: 1;"></div>
@@ -2809,6 +2812,10 @@ document.getElementById('openColumnSplitter').addEventListener('click', () => {
 
 document.getElementById('openPdf2Html').addEventListener('click', () => {
     window.open('pdf2html.html', '_blank');
+});
+
+document.getElementById('openJoinPhotos').addEventListener('click', () => {
+    window.open('joinphotos.html', '_blank');
 });
 
 closePageEditorBtn.addEventListener('click', () => {
