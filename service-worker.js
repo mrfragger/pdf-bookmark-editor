@@ -1,13 +1,24 @@
-const CACHE_NAME = 'pdf-editor-v11';
+const CACHE_NAME = 'pdf-editor-v13';
 const urlsToCache = [
   './',
   './index.html',
-  './joinphotos.html',
-  './joinphotos.js',
+  './index.css',
+  './index.min.js',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
   './pdfcolumnsplitter.html',
   './pdf2html.html',
   './pdf2html.js',
+  './joinphotos.html',
+  './joinphotos.js',
+  './masonryavif.html',
+  './masonryavif.css',
+  './masonryavif.js',
   './avif-encoder.js',
+  './avif_enc.js',
+  './avif_enc.wasm.gz',
+  './jszip.min.js',
   './pdf.min.js',
   './pdf.worker.min.js',
   './pdf-lib.min.js'

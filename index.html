@@ -39,6 +39,9 @@
                 <button id="openJoinPhotos" class="btn btn-primary btn-icon-only" title="Combine multiple images into one (jpg, png, avif)">
                     Combine Images
                 </button>
+                <button id="openMasonryAvif" class="btn btn-primary btn-icon-only" title="Turn folders of images into avif masonry galleries (ZIP)">
+                    Masonry avif Gallery
+                </button>
                 <div class="pdf-info">
                     <span id="pdfName"></span>
                     <div style="flex: 1;"></div>
@@ -2816,6 +2819,10 @@ document.getElementById('openPdf2Html').addEventListener('click', () => {
 
 document.getElementById('openJoinPhotos').addEventListener('click', () => {
     window.open('joinphotos.html', '_blank');
+});
+
+document.getElementById('openMasonryAvif').addEventListener('click', () => {
+    window.open('masonryavif.html', '_blank');
 });
 
 closePageEditorBtn.addEventListener('click', () => {
