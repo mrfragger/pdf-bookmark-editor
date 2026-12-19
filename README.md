@@ -61,4 +61,4 @@ gs -sDEVICE=pdfwrite -dSubsetFonts=true -dPDFSETTINGS=/screen -dNOPAUSE -dBATCH 
 
 [Showcase: Islamic pamphlets](https://mrfragger.github.io/pdf-bookmark-editor/showcase/) PDF column splits & PDF-to-HTML
 
-26 PDF files, 1,076MB original PDFs → 284.80MB ZIPs (~74% smaller) 1,856 pages
+26 PDF files size 1,076MB → 284.80MB ZIPs (~74% smaller) 1,856 pages
