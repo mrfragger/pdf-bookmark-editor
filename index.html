@@ -2433,12 +2433,13 @@ function addBookmark(level = 1) {
 
     renderBookmarks();
 
-    scrollToBookmark(bookmark.id);
+    // No text was selected -> placeholder title; focus it with the text selected so typing replaces it
+    scrollToBookmark(bookmark.id, !selectedText);
 
     showToast(`Added ${level === 1 ? 'Chapter' : level === 2 ? 'Section' : 'Subsection'} on page ${pageNumber}`, 'success');
 }
 
-function scrollToBookmark(bookmarkId) {
+function scrollToBookmark(bookmarkId, focusTitle = false) {
     setTimeout(() => {
         const bookmarkElements = bookmarksList.querySelectorAll('.bookmark-item');
 
@@ -2454,6 +2455,11 @@ function scrollToBookmark(bookmarkId) {
                 setTimeout(() => {
                     el.classList.remove('newly-added');
                 }, 600);
+
+                if (focusTitle) {
+                    textarea.focus({ preventScroll: true });
+                    textarea.select();
+                }
             }
         });
     }, 100);
