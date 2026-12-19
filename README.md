@@ -59,4 +59,6 @@ gs -sDEVICE=pdfwrite -dPDFSETTINGS=/screen -dNOPAUSE -dBATCH -sOutputFile=compre
 gs -sDEVICE=pdfwrite -dSubsetFonts=true -dPDFSETTINGS=/screen -dNOPAUSE -dBATCH -sOutputFile=compressed.pdf input.pdf
 ```
 
-[Showcase: Islamic pamphlets](https://mrfragger.github.io/pdf-bookmark-editor/showcase/) PDF column splits & PDF-to-HTML (855 MB → 260 MB, ~70% savings
+[Showcase: Islamic pamphlets](https://mrfragger.github.io/pdf-bookmark-editor/showcase/) PDF column splits & PDF-to-HTML
+
+26 PDF files, 1,076MB original PDFs → 284.80MB ZIPs (~74% smaller) 1,856 pages
