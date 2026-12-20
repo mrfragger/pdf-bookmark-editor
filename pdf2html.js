@@ -115,7 +115,16 @@ nav a:hover{background:#555}nav small{opacity:.7;font-size:inherit}
 #toc{position:absolute;opacity:0}#toc:focus-visible+.tb{outline:2px solid #4ec9b0}
 nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margin-left:0}
 @media screen and (max-width:900px){nav{display:none;z-index:1}nav~main{margin-left:0}#toc:checked~nav{display:block}}
-@media print{nav,.tb,#toc{display:none!important}main{margin:0!important}body{padding:0;background:#fff}.p{margin:0;width:100%!important;break-after:page}}`;
+.dk{left:58px;border:0}.dk.solo{left:8px}
+.dark body{background:#1a1a1a}.dark .p{background:#1e1e1e}.dark nav{background:#161616}
+.dark .p img{filter:invert(.9) hue-rotate(180deg)}
+@media print{nav,.tb,#toc{display:none!important}main{margin:0!important}body{padding:0;background:#fff}.p{margin:0;width:100%!important;break-after:page}.dark .p img{filter:none}.dark .p{background:#fff}}`;
+
+  // dark mode: follows the system setting at first, then remembers the reader's choice
+  const DARK_JS = `<script>(function(){var d=document.documentElement,k='pdf2html-dark',v=null;try{v=localStorage.getItem(k)}catch(e){}` +
+    `if(v===null)v=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'1':'0';` +
+    `function a(){d.classList.toggle('dark',v==='1')}a();` +
+    `document.getElementById('dm').addEventListener('click',function(){v=v==='1'?'0':'1';a();try{localStorage.setItem(k,v)}catch(e){}});})();</script>\n`;
 
   // one PDF -> one download; returns { ok, message }. label is shown before progress in a batch
   async function convert(file, label) {
@@ -177,10 +186,11 @@ nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margi
       const name = file.name.replace(/\.pdf$/i, '');
       const toc = await outlineList(doc, await doc.getOutline(), included);
       const menu = toc && `<input type="checkbox" id="toc" aria-label="Show or hide contents"><label class="tb" for="toc">☰</label><nav>${toc}</nav>\n`;
+      const toggle = `<button class="tb dk${toc ? '' : ' solo'}" id="dm" type="button" aria-label="Toggle dark mode" title="Dark / light">◐</button>\n`;
       const html = new Blob([
         `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
         `<title>${esc(name)}</title><style>${CSS}</style></head><body>\n`,
-        menu, '<main>\n', ...sections, '</main></body></html>\n',
+        menu, toggle, '<main>\n', ...sections, '</main>\n', DARK_JS, '</body></html>\n',
       ], { type: 'text/html' });
       let output = html, filename = name + '.html';
       if (zipped) {

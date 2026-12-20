@@ -28,9 +28,8 @@
 - Split a 2 column or 3 column PDF into 1 column for readability rather than printout
 - `mutool poster -x 3 -y 1 input.pdf out.pdf` is same thing with `brew install mupdf` splitting 3 columns into one but doing it with PDFlib makes it easy for the average user
 - PDF to HTML using avif images.  Idea is to get it 30 to 50% smaller than a PDF tht is already compressed.  Either as a zip file with an index.html an an avif images dir or a single html file with avif images embedded using base64 encoding (adds 33% overhead for images)
-
 - Combine Images: merge multiple photos into one image (horizontal, vertical, grid or masonry) and save as JPG, PNG or AVIF using the same avif encoder
-- Masonry avif Gallery: drop images or folders and get a ZIP of lazy-loaded masonry galleries (avif thumbnails + images, lightbox, random slideshow). Needs jszip.min.js alongside it
+- Masonry avif Gallery: drop images or folders and get a ZIP of lazy-loaded masonry galleries (avif thumbnails + images, lightbox, random slideshow).
 
 ![](pdfbookmarkeditor.jpg)
 ![](pdfbookmarkpages.jpg)

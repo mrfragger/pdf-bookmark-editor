@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdf-editor-v13';
+const CACHE_NAME = 'pdf-editor-v14';
 const urlsToCache = [
   './',
   './index.html',
