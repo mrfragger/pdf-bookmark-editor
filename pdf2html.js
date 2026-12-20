@@ -49,6 +49,16 @@
     r.readAsDataURL(blob);
   });
 
+  // Page title for the saved HTML: the PDF's own title, with a leading "[PDF] " dropped.
+  // If it reads "English text (日本語)", the Japanese/CJK part is used on its own.
+  const CJK = /[\u3040-\u30ff\u3400-\u9fff]/;
+  function pageTitle(raw, fallback) {
+    const t = String(raw || '').replace(/^\[PDF\]\s*/i, '').trim();
+    if (!t) return fallback;
+    const m = t.match(/^([^()（）]*?)\s*[(（]([^()（）]*)[)）]\s*$/);
+    return m && CJK.test(m[2]) && !CJK.test(m[1]) ? m[2].trim() : t;
+  }
+
   // page number a link or bookmark points to, or null
   async function destPage(doc, raw) {
     try {
@@ -116,15 +126,16 @@ nav a:hover{background:#555}nav small{opacity:.7;font-size:inherit}
 nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margin-left:0}
 @media screen and (max-width:900px){nav{display:none;z-index:1}nav~main{margin-left:0}#toc:checked~nav{display:block}}
 .dk{left:58px;border:0}.dk.solo{left:8px}
-.dark body{background:#1a1a1a}.dark .p{background:#1e1e1e}.dark nav{background:#161616}
+.dark body,.gray body{background:#1a1a1a}.dark .p,.gray .p{background:#1e1e1e}.dark nav,.gray nav{background:#161616}
 .dark .p img{filter:invert(.9) hue-rotate(180deg)}
-@media print{nav,.tb,#toc{display:none!important}main{margin:0!important}body{padding:0;background:#fff}.p{margin:0;width:100%!important;break-after:page}.dark .p img{filter:none}.dark .p{background:#fff}}`;
+.gray .p img{filter:grayscale(1) invert(.88)}
+@media print{nav,.tb,#toc{display:none!important}main{margin:0!important}body,.dark body,.gray body{padding:0;background:#fff}.p{margin:0;width:100%!important;break-after:page}.dark .p img,.gray .p img{filter:none}.dark .p,.gray .p{background:#fff}}`;
 
-  // dark mode: follows the system setting at first, then remembers the reader's choice
-  const DARK_JS = `<script>(function(){var d=document.documentElement,k='pdf2html-dark',v=null;try{v=localStorage.getItem(k)}catch(e){}` +
-    `if(v===null)v=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'1':'0';` +
-    `function a(){d.classList.toggle('dark',v==='1')}a();` +
-    `document.getElementById('dm').addEventListener('click',function(){v=v==='1'?'0':'1';a();try{localStorage.setItem(k,v)}catch(e){}});})();</script>\n`;
+  // display mode button: light (default) -> dark -> grayscale -> light. The choice is remembered, the system setting is ignored.
+  const DARK_JS = `<script>(function(){var d=document.documentElement,b=document.getElementById('dm'),k='pdf2html-mode',m=['light','dark','gray'],ic=['☀','☾','◐'],nm=['Light','Dark','Dark grayscale'],i=0;` +
+    `try{i=Math.max(0,m.indexOf(localStorage.getItem(k)))}catch(e){}` +
+    `function a(){d.classList.remove('dark','gray');if(i)d.classList.add(m[i]);b.textContent=ic[i];b.title=nm[i]+' (click to change)';b.setAttribute('aria-label','Display mode: '+nm[i])}a();` +
+    `b.addEventListener('click',function(){i=(i+1)%3;a();try{localStorage.setItem(k,m[i])}catch(e){}});})();</script>\n`;
 
   // one PDF -> one download; returns { ok, message }. label is shown before progress in a batch
   async function convert(file, label) {
@@ -185,11 +196,13 @@ nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margi
 
       const name = file.name.replace(/\.pdf$/i, '');
       const toc = await outlineList(doc, await doc.getOutline(), included);
+      const meta = await doc.getMetadata().catch(() => null);
+      const title = pageTitle(meta && meta.info && meta.info.Title, name);
       const menu = toc && `<input type="checkbox" id="toc" aria-label="Show or hide contents"><label class="tb" for="toc">☰</label><nav>${toc}</nav>\n`;
-      const toggle = `<button class="tb dk${toc ? '' : ' solo'}" id="dm" type="button" aria-label="Toggle dark mode" title="Dark / light">◐</button>\n`;
+      const toggle = `<button class="tb dk${toc ? '' : ' solo'}" id="dm" type="button" aria-label="Display mode" title="Light / Dark / Dark grayscale">☀</button>\n`;
       const html = new Blob([
         `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-        `<title>${esc(name)}</title><style>${CSS}</style></head><body>\n`,
+        `<title>${esc(title)}</title><style>${CSS}</style></head><body>\n`,
         menu, toggle, '<main>\n', ...sections, '</main>\n', DARK_JS, '</body></html>\n',
       ], { type: 'text/html' });
       let output = html, filename = name + '.html';
