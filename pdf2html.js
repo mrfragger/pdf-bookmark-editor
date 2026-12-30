@@ -203,7 +203,7 @@ nav~main{margin-left:290px}#toc:checked~nav{display:none}#toc:checked~main{margi
       const html = new Blob([
         `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
         `<title>${esc(title)}</title><style>${CSS}</style></head><body>\n`,
-        menu, toggle, '<main>\n', ...sections, '</main>\n', DARK_JS, '</body></html>\n',
+        menu, toggle, '<main>\n', ...sections, '</main>\n', DARK_JS, '<script>(function(){var d=document.documentElement,b=document.getElementById('dm'),k='pdf2html-mode',m=['light','dark','gray'],ic=['☀','☾','◐'],nm=['Light','Dark','Dark grayscale'],i=0;try{i=Math.max(0,m.indexOf(localStorage.getItem(k)))}catch(e){}function a(){d.classList.remove('dark','gray');if(i)d.classList.add(m[i]);b.textContent=ic[i];b.title=nm[i]+' (click to change)';b.setAttribute('aria-label','Display mode: '+nm[i])}a();b.addEventListener('click',function(){i=(i+1)%3;a();try{localStorage.setItem(k,m[i])}catch(e){}});})();</script></body></html>\n',
       ], { type: 'text/html' });
       let output = html, filename = name + '.html';
       if (zipped) {
